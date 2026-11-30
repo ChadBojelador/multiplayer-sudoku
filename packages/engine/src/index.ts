@@ -8,3 +8,4 @@ export * from './step.js';
 export * from './candidates.js';
 export * from './techniques/singles.js';
 export * from './techniques/intersections.js';
+export * from './techniques/subsets.js';

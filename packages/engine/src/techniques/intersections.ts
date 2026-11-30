@@ -1,10 +1,9 @@
 import { bit } from '../bitmask.js';
 import type { CandidateState } from '../candidates.js';
-import { cellName, type CellDigit, type Step, type Technique, type TechniqueName } from '../step.js';
+import { cellName, houseLabel, type CellDigit, type Step, type Technique, type TechniqueName } from '../step.js';
 
 const isBox = (kind: string): boolean => kind === 'box';
 const isLine = (kind: string): boolean => kind === 'row' || kind === 'col';
-const houseLabel = (kind: string, index: number): string => `${kind === 'col' ? 'column' : kind} ${index + 1}`;
 
 /**
  * Shared scan. For each `from` house and digit with 2+ candidate cells, if all of them lie in one

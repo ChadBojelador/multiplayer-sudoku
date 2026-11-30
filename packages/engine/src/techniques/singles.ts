@@ -1,5 +1,5 @@
 import { bit, singleDigit } from '../bitmask.js';
-import { cellName, type Technique } from '../step.js';
+import { cellName, houseLabel, type Technique } from '../step.js';
 
 export const nakedSingle: Technique = {
   name: 'Naked Single',
@@ -38,7 +38,6 @@ export const hiddenSingle: Technique = {
           }
         }
         if (count !== 1) continue;
-        const label = house.kind === 'col' ? 'column' : house.kind;
         return {
           technique: 'Hidden Single',
           placements: [{ cell: found, digit }],
@@ -46,7 +45,7 @@ export const hiddenSingle: Technique = {
           cells: [found],
           digits: [digit],
           houses: [hi],
-          explanation: `Hidden Single: in ${label} ${house.index + 1}, ${digit} can only go in ${cellName(found, size)}.`,
+          explanation: `Hidden Single: in ${houseLabel(house.kind, house.index)}, ${digit} can only go in ${cellName(found, size)}.`,
         };
       }
     }

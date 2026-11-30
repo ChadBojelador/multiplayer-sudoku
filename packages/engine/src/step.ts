@@ -58,3 +58,8 @@ export interface Technique {
 export function cellName(cell: number, size: number): string {
   return `r${Math.floor(cell / size) + 1}c${(cell % size) + 1}`;
 }
+
+/** Human house label, e.g. `row 1`, `column 4`, `box 9`. */
+export function houseLabel(kind: string, index: number): string {
+  return `${kind === 'col' ? 'column' : kind} ${index + 1}`;
+}
