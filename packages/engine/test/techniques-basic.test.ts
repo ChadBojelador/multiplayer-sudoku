@@ -46,10 +46,11 @@ describe('basic techniques', () => {
   });
   test('applyStep updates peers', () => {
     const s = createCandidateState(parseGrid(WIKIPEDIA_EASY));
+    expect(s.cands[10]! & bit(4)).not.toBe(0);
     applyStep(s, { technique: 'Naked Single', placements: [{ cell: 2, digit: 4 }], eliminations: [], cells: [2], digits: [4], houses: [], explanation: '' });
     expect(s.values[2]).toBe(4);
     expect(s.cands[2]).toBe(0);
-    expect(s.cands[3]! & bit(4)).toBe(0);
+    expect(s.cands[10]! & bit(4)).toBe(0);
   });
   test('duplicate givens rejected', () => {
     expect(() => createCandidateState(parseGrid('11' + '.'.repeat(79)))).toThrow(InvalidPuzzleError);
