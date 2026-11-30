@@ -12,3 +12,5 @@ export * from './techniques/subsets.js';
 export * from './techniques/fish.js';
 export * from './techniques/wings.js';
 export * from './techniques/index.js';
+export { grade, type GradeResult } from './grader.js';
+export { getHint, type Hint } from './hint.js';
