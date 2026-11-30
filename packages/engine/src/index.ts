@@ -9,3 +9,6 @@ export * from './candidates.js';
 export * from './techniques/singles.js';
 export * from './techniques/intersections.js';
 export * from './techniques/subsets.js';
+export * from './techniques/fish.js';
+export * from './techniques/wings.js';
+export * from './techniques/index.js';
