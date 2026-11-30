@@ -382,7 +382,7 @@ test('technique order matches spec', () =>
 - Produces:
   - `interface GradeResult { tier: Tier | null; hardest: TechniqueName | null; solvedByLogic: boolean; steps: Step[]; techniqueCounts: Partial<Record<TechniqueName, number>> }`. `tier` is null iff `!solvedByLogic`. An already-complete grid gives `{ tier: 'Easy', hardest: null, steps: [] }`.
   - `grade(puzzle: Grid, variant?: Variant): GradeResult`. Throws `UnsupportedVariantError` if `variant.constraints.length > 0`, and `InvalidPuzzleError` on duplicate givens.
-  - `type Hint = { kind: 'step'; step: Step } | { kind: 'mistake'; cells: number[]; explanation: string } | { kind: 'reveal'; cell: number; digit: number; explanation: string } | { kind: 'solved' }`
+  - `type Hint = { kind: 'step'; step: Step; leadUp: Step[] } | { kind: 'mistake'; cells: number[]; explanation: string } | { kind: 'reveal'; cell: number; digit: number; explanation: string } | { kind: 'solved' }`
   - `getHint(puzzle: Grid, current: Grid, solution: Grid, variant?: Variant): Hint`. Throws `InvalidPuzzleError` if `current` changes a given or the lengths differ. It is called server-side only, because it takes the solution.
 
 - [ ] **Step 1: Write the failing tests**
@@ -424,7 +424,11 @@ const p = parseGrid(WIKIPEDIA_EASY), sol = solve(p)!;
 test('first hint is a correct single', () => {
   const h = getHint(p, p, sol);
   expect(h.kind).toBe('step');
-  if (h.kind === 'step') for (const pl of h.step.placements) expect(sol[pl.cell]).toBe(pl.digit);
+  if (h.kind === 'step') {
+    expect(h.step.placements.length).toBeGreaterThan(0);
+    for (const pl of h.step.placements) expect(sol[pl.cell]).toBe(pl.digit);
+    for (const st of h.leadUp) expect(st.placements).toEqual([]);
+  }
 });
 test('wrong player digit → mistake, checked before logic', () => {     // Review Focus #2
   const cur = p.slice(); const cell = cur.indexOf(0);
@@ -444,7 +448,7 @@ test('altered given → throws', () => { const cur = p.slice(); cur[0] = 1; expe
 
 - [ ] **Step 2: Run the tests to confirm they fail.** Run `pnpm -F @gridlock/engine exec vitest run test/grader.test.ts test/hint.test.ts`. Expected: FAIL. The generated-puzzle test stays `.skip` until Task 7 un-skips it.
 - [ ] **Step 3: Implement `grade`.** Loop: try `TECHNIQUES` in order, apply the first step found, record it, and restart from the easiest. Stop when the grid is solved or no technique fires.
-- [ ] **Step 4: Implement `getHint`.** Check, in order: the input is valid; the board is solved; mistakes (filled non-given cells ≠ solution, all listed); the first `Step` from `TECHNIQUES` on `createCandidateState(current)`; otherwise reveal the lowest-index empty cell with the fewest candidates.
+- [ ] **Step 4: Implement `getHint`.** Check, in order: the input is valid; the board is solved; mistakes (filled non-given cells ≠ solution, all listed); then run the grader's technique loop on a scratch `createCandidateState(current)` until the first step with a placement. Return that step as `step`, and the elimination-only steps applied before it (in order) as `leadUp`. Players can't persist eliminations, so returning a bare elimination step would repeat forever. If the loop stalls with no placement, reveal the lowest-index empty cell with the fewest candidates.
 - [ ] **Step 5: Run the tests to confirm they pass.** Expected: PASS.
 - [ ] **Step 6: Commit.** `git add -A && git commit -m "feat(engine): difficulty grader and hint engine"`
 
